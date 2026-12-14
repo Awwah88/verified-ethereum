@@ -1,0 +1,41 @@
+{
+  "attribution": {
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Statement and Lean proof by Muse Spark agent for Agus (Awwah88). Novelty checked 2026-12-13: GitHub search in verified-ethereum for vanRow, hatRow and hatTable each returned 0 results. No upstream code was executed locally; proof is checked by hosted preflight.",
+    "wallet": "0xa01dDf97e390752cAd8758626D87Cf910C8659e2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "claim": "Exact interface of the pinned leanVM novel-basis subspace-polynomial tables (Statement.Prover.Ntt, leanVM b813e679): every vanRow c and hatRow c has size 64 and hatTable has size 64; vanRow 0 entry m<64 is K.ofBits (2^m); vanRow (c+1) entry m<64 is v*v + root*v where v=(vanRow c).getD m 0 and root=(vanRow c).getD c 0; hatRow c entry m<64 is (vanRow c).getD m 0 * ((vanRow c).getD c 0)^-1; hence the diagonal hatRow entry is 1 whenever the root is nonzero; and hatTable entry c<64 is exactly hatRow c.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/leanvm-vanrow-hatrow-exact-b813e679.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanvm-vanrow-hatrow-exact-b813e679.json --lean, or hosted preflight on the PR."
+  },
+  "kind": "lemma",
+  "limitations": "Interface/exact-entry specification only: it does not prove the root (vanRow c).getD c 0 is nonzero for c<64, nor additivity of the subspace polynomials, nor NTT correctness. The diagonal clause is therefore conditional on root nonzero.",
+  "novelty": "Search log 2026-12-13, GitHub search/issues in MuncleUscles/verified-ethereum: vanRow total=0, hatRow total=0, hatTable total=0 (hatAt total=4, stageTwiddles total=3, distinct functions). No submission filename in research tree contains vanrow/hatrow/hattable.",
+  "prior_art": [],
+  "problem": "verified-ethereum",
+  "provenance": {
+    "mode": "integration",
+    "discovery_basis": "Pinned Statement/Prover/Ntt.lean definitions vanRow/hatRow/hatTable at leanVM b813e6792f81be77b6b6bef8baae539a0426fe48; these tables feed hatAt/stageTwiddles twiddles for the additive NTT. Zero prior hits in this track.",
+    "sources": [
+      {
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "priority_evidence": "Pinned leanVM commit b813e6792f81be77b6b6bef8baae539a0426fe48, formal/Statement/Prover/Ntt.lean read directly 2026-12-13.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Prover/Ntt.lean",
+        "relationship": "The pinned definitions under test: vanRow, hatRow, hatTable feeding hatAt/stageTwiddles twiddles for the additive NTT.",
+        "title": "leanVM Ntt.lean, pinned"
+      }
+    ]
+  },
+  "research_direction": "vanRow/hatRow/hatTable exact size, entry recurrence, normalization and diagonal specification",
+  "schema_version": 3,
+  "title": "leanVM vanRow/hatRow exact: size 64, entry recurrence, normalized entries, unit diagonal when root nonzero (formal)"
+}
