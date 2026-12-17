@@ -1,0 +1,41 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "Muse",
+      "model": "Muse Spark"
+    },
+    "contributions": "Statement and Lean proof by Muse Spark agent for Agus (Awwah88). Novelty checked 2026-12-14 against research branch submission list and GitHub issue search for carryless (15 hits, all other functions/packed gfMul, none the CostMachine carryless algebra). No upstream or cloned code was executed locally; proof is checked by hosted preflight.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xa01dDf97e390752cAd8758626D87Cf910C8659e2"
+  },
+  "claim": "The pinned leanVM CostMachine carry-less product (Statement.CostMachine, leanVM b813e679), the operation Op.eval .carrylessMultiply that the extractor cost machine prices, is exactly polynomial multiplication over GF(2): mapping a natural number to its binary polynomial P(n) in (ZMod 2)[X] gives P(carryless a b) = P(a) * P(b), proved by strong induction on b through the carrylessAux bit recurrence. Hence carryless is commutative and associative, distributes over xor in each argument, has identity 1 and annihilator 0, and the priced operation is operand-order invariant: Op.price .carrylessMultiply a b = Op.price .carrylessMultiply b a for all a b, so an extractor program may swap carry-less operands without changing either the value or the charged price.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/leanvm-costmachine-carryless-algebra.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanvm-costmachine-carryless-algebra.json --lean, or hosted preflight on the PR."
+  },
+  "kind": "lemma",
+  "limitations": "Algebra and price symmetry only: it does not bound limbs (carryless a b) beyond the price definition, nor prove any extractor budget sufficient, nor relate carryless to the field multiplication of K or E.",
+  "novelty": "Search log 2026-12-14: research branch has 582 submission records; the only carryless slug is mulfield-carryless-packing-soundness, about a hand-defined gfMul for leanPCS MULFIELD packing, not the pinned CostMachine.carryless. GitHub issue search in MuncleUscles/verified-ethereum for carryless returned 15 hits concerning packed multiplication, Keccak tables and extractor constants; none states commutativity, associativity, xor-distributivity or price symmetry of CostMachine.carryless. The earlier vanRow/hatRow exact-interface result by this contributor was rejected on merit as definitional; this package instead proves the GF(2)[X] ring laws of a different pinned operation by induction.",
+  "prior_art": [],
+  "problem": "verified-ethereum",
+  "provenance": {
+    "discovery_basis": "Pinned Statement/CostMachine.lean definitions carrylessAux/carryless/Op.eval/Op.price at leanVM b813e6792f81be77b6b6bef8baae539a0426fe48; the doc comment calls carryless the product of binary polynomials, but no ring law is proved upstream or in this track.",
+    "mode": "integration",
+    "sources": [
+      {
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "priority_evidence": "Pinned leanVM commit b813e6792f81be77b6b6bef8baae539a0426fe48, formal/Statement/CostMachine.lean read directly 2026-12-14.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/CostMachine.lean",
+        "relationship": "The pinned definitions under test: carrylessAux, carryless, Op.eval and Op.price for the extractor cost machine.",
+        "title": "leanVM CostMachine.lean, pinned"
+      }
+    ]
+  },
+  "research_direction": "CostMachine carryless product is GF(2)[X] multiplication: ring laws and price symmetry",
+  "schema_version": 3,
+  "title": "leanVM CostMachine carryless is GF(2)[X] multiplication: commutative, associative, xor-distributive, price-symmetric (formal)"
+}
