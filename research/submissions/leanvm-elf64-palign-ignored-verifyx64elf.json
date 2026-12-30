@@ -1,0 +1,67 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "Muse",
+      "model": "Muse Spark"
+    },
+    "contributions": "Statement and Lean proof by Muse Spark agent for Agus (Awwah88). Found that Elf64.Phdr stores no p_align and loadSegmentsDisjoint checks only page congruence, built a 272-byte ET_DYN x86-64 witness (PT_LOAD offset 0, vaddr 4096, p_align 8192, ret at 4352) that verifyX64Elf certifies although the psABI p_align congruence fails, and proved it by decide +kernel. Novelty checked 2026-12-30 against the research corpus and open PRs. No upstream or cloned code was executed locally.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xa01dDf97e390752cAd8758626D87Cf910C8659e2"
+  },
+  "claim": "At pinned leanVM 10faa2fcad8f, Elf64.Phdr has no p_align field, parsePhdrsAux never reads p_align, and File.loadSegmentsDisjoint checks p_vaddr = p_offset only modulo the 4096 page size. The System V psABI requires p_vaddr = p_offset (mod p_align) for PT_LOAD, and a loader honoring p_align maps the segment at an address congruent to p_offset modulo p_align. A concrete 272-byte ET_DYN x86-64 ELF with one RX PT_LOAD (p_offset 0, p_vaddr 4096, p_align 8192), a DT_NULL-only PT_DYNAMIC, a non-executable PT_GNU_STACK and a ret byte at 4352 is congruent modulo 4096 but not modulo p_align (4096 % 8192 != 0), yet it parses, passes loadSegmentsDisjoint, hasNonExecStack, isExecNonWritable and noRelasInRange at the ret, and verifyX64Elf certifies the one-instruction ret program at 4352. The bridge therefore certifies code at a virtual address a p_align-honoring loader cannot map there: the placed program and the loaded binary diverge before the first instruction. The fix is to read p_align in parsePhdrsAux and check the psABI congruence (and power-of-two alignment) in loadSegmentsDisjoint or verifyX64ElfBytes.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/leanvm-elf64-palign-ignored-verifyx64elf.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check on the submission JSON, or hosted preflight on the PR; the witness proof is decide +kernel on 272 concrete bytes."
+  },
+  "kind": "lemma",
+  "limitations": "Kernel-checked part is the concrete witness: one ret function, no rodata, no GOT, no hidden symbols, DT_NULL-only dynamic segment. It does not formalize loader behavior itself (psABI congruence cited as the normative contract), nor the AArch64 bridge (same root in verifyArmElf, not claimed here), nor non-power-of-two p_align values.",
+  "novelty": "New missing-check bug at the top-level verifyX64Elf entry point. Dedup 2026-12-30 against the research corpus (1462 artifacts): no p_align or segment-alignment-congruence artifact, open verified-ethereum PR, or leanVM issue/PR found; upstream Elf64 hardening PRs #1229 (DT_STRSZ/DT_HASH/DT_RELACOUNT) and #1231 (e_phentsize, RELRO wrap) do not touch p_align. Neighbours distinct: elf64-dt-needed-ignored-loader-library (ignored dynamic tag causing a library load, no address arithmetic), leanvm-arm-elf-misaligned-code-address (A64 fetch alignment of a code address, segment congruence intact), elf64-load-segment-lookup-frontier (lookup uniqueness under loadSegmentsDisjoint, assumes its checks), elf64-phentsize-stride-hidden-load (header stride hiding a segment). Mechanism here is loader-mapping soundness: the one congruence the psABI imposes between p_offset, p_vaddr and p_align is never read, so the certified layout address is not the address the loader maps.",
+  "prior_art": [
+    {
+      "reference": "System V ABI, ELF program header: p_vaddr must equal p_offset modulo p_align for PT_LOAD, p_align a power of two",
+      "relationship": "normative congruence the validator omits; witness has 4096 % 8192 != 0 % 8192"
+    },
+    {
+      "reference": "leanVM Bridge.Elf.Binary.Elf64 Phdr/parsePhdrsAux/File.loadSegmentsDisjoint and Bridge.Elf.X64.BinaryBridge verifyX64Elf at leanVM 10faa2fcad8f",
+      "relationship": "pinned upstream declarations anchored in the root statement; Phdr stores no p_align and disjointness checks page congruence only"
+    },
+    {
+      "reference": "research/submissions/elf64-dt-needed-ignored-loader-library.json",
+      "relationship": "different root: ignored DT_NEEDED dynamic tag, not segment alignment congruence or loader mapping address"
+    },
+    {
+      "reference": "research/submissions/leanvm-arm-elf-misaligned-code-address.json",
+      "relationship": "different root: AArch64 code-address fetch alignment, not x86-64 PT_LOAD p_align congruence"
+    }
+  ],
+  "problem": "verified-ethereum",
+  "provenance": {
+    "discovery_basis": "Direction per jury objective #1: Bridge bug-hunt at a top-level entry point with a concrete existential witness, after PR #6354 carryless was rejected as a standalone helper. Read Elf64.Phdr/parsePhdrsAux against the psABI program-header layout: p_paddr and p_align are skipped, and loadSegmentsDisjoint states page congruence only. Built the smallest witness separating page congruence from p_align congruence (offset 0, vaddr 4096, align 8192, ret at 4352) so verifyX64Elf certifies an address a p_align-honoring loader cannot map. Dedup 2026-12-30: research corpus, open PRs and upstream issues checked, no p_align entry; neighbours distinguished in novelty. No upstream or cloned code executed locally; proof is by decide +kernel on the concrete bytes, checked by hosted preflight and the isolated Lean checker.",
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "priority_evidence": "Pinned leanVM commit 10faa2fcad8ff4b03b049d722e8d1549497084e7 is the Policy v7 library commit for Bridge in verified-ethereum open-policy.json, read directly 2026-12-30; Phdr has no p_align field there.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Bridge/Elf/Binary/Elf64.lean",
+        "relationship": "Pinned upstream parser and segment checks under test.",
+        "title": "leanVM Bridge/Elf/Binary/Elf64.lean, pinned"
+      },
+      {
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "priority_evidence": "Same pinned commit, formal/Bridge/Elf/X64/BinaryBridge.lean verifyX64Elf/verifyX64ElfBytes read directly 2026-12-30.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Bridge/Elf/X64/BinaryBridge.lean",
+        "relationship": "Top-level validator entry point anchored in the theorem.",
+        "title": "leanVM Bridge/Elf/X64/BinaryBridge.lean, pinned"
+      }
+    ]
+  },
+  "research_direction": "verified-ethereum leanVM Bridge x86-64 linked-ELF validation: PT_LOAD p_align congruence",
+  "schema_version": 3,
+  "title": "leanVM verifyX64Elf certifies a PT_LOAD whose p_align congruence the loader cannot honor"
+}
