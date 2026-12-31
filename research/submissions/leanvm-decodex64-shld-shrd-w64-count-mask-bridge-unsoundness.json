@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "SHLD/SHRD W64 count-mask bridge unsoundness: matchX64Program certifies shld/shrd count 32, Kraken shifts by 32, Intel masks to 0 (formal)",
+  "claim": "At leanVM@10faa2fcad8f with Kraken@6930e39c, the Intel SDM masks the SHLD/SHRD count to 5 bits (COUNT mod 32) at every operand size including REX.W 64-bit operands, and a masked count of 0 is a no-op with flags unchanged, so shld rcx, rax, 32 leaves RCX untouched on hardware. Kraken ShiftCountExpr.interpMasked, the count both the .shld and .shrd arms of Operation.interp consume, masks a W64 count with 0x3f (the generic 64-bit shift rule), so count 32 stays effective 32 and the proved program shifts by 32. The theorem proves the divergence at the top-level bridge entry: decodeX64Instr decodes 48 0F A4 C1 20 and 48 0F AC C1 20 to the proved W64 shld/shrd imm8-32 instructions, matchX64Program certifies both byte slices against those one-instruction programs with size [5], and the CL forms 48 0F A5 C1 and 48 0F AD C1 certify with size [4], so rejecting imm8 >= 32 in the decoder cannot fix it. For every label environment, state and instruction range, interpMasked of imm8 32 at W64 is 32, and with RCX = 32 the CL count is also effective 32. The bridge therefore certifies a program whose proved Kraken semantics diverge from the hardware execution of the same linked bytes. The fix is a SHLD/SHRD-specific 0x1f count mask in Kraken semantics, not the generic W64 0x3f mask.",
+  "novelty": "Checked 2026-12-31 against the research corpus and open PRs of MuncleUscles/verified-ethereum: no slug or open PR title mentions SHLD/SHRD count masking. Nearest neighbours differ in root: kraken-shrd-single-state-schedule-test characterises Kraken SHRD schedules with effective counts 1..63 and explicitly excludes decoder acceptance and hardware conformance; kraken-x64-sdm-scalar-conformance claims Kraken scalar semantics equal the Intel SDM including SHLD/SHRD, and this witness is exactly a conformance gap in that claim at the bridge entry matchX64Program, not a restatement of it. Credited decoder neighbours are rejection/completeness defects for other opcodes (bt/bts imm, stos, group3 test, rcl/rcr symbolic count, jcc label collision) and the Elf64 parser family; none is a certified-program semantics divergence. One root defect: the generic W64 0x3f mask applied to SHLD/SHRD, covering imm8 and CL forms of both instructions in one submission.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Bridge/Elf/Binary/DecodeX64.lean#L355-L370",
+      "relationship": "Pinned decoder SHLD/SHRD arm accepting REX.W imm8 and CL forms; the theorem evaluates it through decodeX64Instr and matchX64Program."
+    },
+    {
+      "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/X64/Semantics.lean#L556-L561",
+      "relationship": "Pinned ShiftCountExpr.interpMasked masking W64 counts with 0x3f; the theorem proves count 32 stays effective 32."
+    },
+    {
+      "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/X64/Semantics.lean#L843-L871",
+      "relationship": "Pinned .shrd and .shld arms of Operation.interp, both consuming interpMasked at the operand width."
+    }
+  ],
+  "research_direction": "leanVM DecodeX64 bridge soundness versus Kraken semantics and the Intel SDM",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Bridge/Elf/Binary/DecodeX64.lean",
+        "title": "NativeRustc.Binary.X64.decodeX64Instr and matchX64Program",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Pinned decoder/matcher whose certification of the count-32 bytes the theorem witnesses.",
+        "priority_evidence": "Pinned commit 10faa2fcad8f predates this submission."
+      },
+      {
+        "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/X64/Semantics.lean",
+        "title": "Kraken ShiftCountExpr.interpMasked and Operation.interp shld/shrd arms",
+        "authors": [
+          "Kraken contributors"
+        ],
+        "relationship": "Pinned semantics whose generic W64 0x3f count mask is the root defect.",
+        "priority_evidence": "Pinned Kraken commit 6930e39c710a predates this submission."
+      }
+    ],
+    "discovery_basis": "Read pinned DecodeX64.lean SHLD/SHRD arm and Kraken Semantics.lean interpMasked plus .shld/.shrd arms at leanVM@10faa2fcad8f / Kraken@6930e39c via GitHub API; no cloned code executed locally. Intel SDM SHLD/SHRD masks the count to 5 bits at all operand sizes, while interpMasked masks W64 with 0x3f, so count 32 diverges. Checked novelty 2026-12-31 against research corpus slugs and open PR titles (no SHLD/SHRD count-mask entry); nearest neighbours kraken-shrd-single-state-schedule-test and kraken-x64-sdm-scalar-conformance differ as stated. Proof is concrete decode/match equalities plus universal interpMasked clauses, kernel-checked by the hosted 6-checker."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-decodex64-shld-shrd-w64-count-mask-bridge-unsoundness.json",
+    "reproduce": "Run the trusted open-agent check on this submission with --lean against leanVM@10faa2fcad8f (imports Bridge.Elf.Binary.DecodeX64 and Kraken.X64.Semantics). The certified imm8 and CL byte slices and the effective count 32 clauses are visible in the theorem statement."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa01dDf97e390752cAd8758626D87Cf910C8659e2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Muse Spark agent for Agus (Awwah88) located the SHLD/SHRD W64 count-mask divergence between Kraken interpMasked (0x3f) and the Intel SDM 5-bit mask, traced it through decodeX64Instr and matchX64Program certification for imm8 and CL forms of both instructions, checked novelty against the research corpus and open PRs on 2026-12-31, and built the concrete kernel-checked theorem. No upstream or cloned code was executed locally."
+  },
+  "limitations": "The witness is the count-32 locus at W64 for register destinations; counts 33..63 diverge the same way (Kraken effective count minus 32 versus Intel), and W16/W32 already mask 0x1f in Kraken, matching Intel. The root defect is in Kraken semantics rather than the decoder syntax: decodeX64Instr and the matcher are faithful, which is why the fix belongs in interpMasked for SHLD/SHRD. Pinned verifier assembly may not currently emit shld/shrd count >= 32, so this is a bridge soundness defect for a certified instruction form, not a claim that present artifacts misexecute."
+}
